@@ -51,6 +51,26 @@
       transform: scale(1.15);
     }
 
+    /* Plan B 替代路線標記 */
+    .planb-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 11px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.45);
+      transition: transform 0.15s ease;
+    }
+    .planb-marker:hover {
+      transform: scale(1.15);
+    }
+
     /* 住宿與租車門市圖示標記 */
     .poi-marker {
       display: flex;
@@ -140,11 +160,11 @@
 
   <!-- ==================== 電腦版頂部分頁列 (>= 1024px) ==================== -->
   <nav class="hidden lg:flex sticky top-14 z-30 bg-white border-b border-slate-200 px-6 gap-2 shadow-xs">
-    <button onclick="switchTab('map')" data-tab="map" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition flex items-center gap-1.5">
-      <span>🗺️</span> 互動地圖
-    </button>
     <button onclick="switchTab('itinerary')" data-tab="itinerary" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition flex items-center gap-1.5">
       <span>📅</span> 每日行程
+    </button>
+    <button onclick="switchTab('map')" data-tab="map" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition flex items-center gap-1.5">
+      <span>🗺️</span> 互動地圖
     </button>
     <button onclick="switchTab('staycar')" data-tab="staycar" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition flex items-center gap-1.5">
       <span>🏠</span> 住宿與租車
@@ -160,22 +180,55 @@
   <!-- ==================== 主內容區域 ==================== -->
   <main class="pb-20 lg:pb-8">
 
-    <!-- ===== 分頁 1：互動地圖 (Map & Routes) ===== -->
-    <section id="sec-map" class="relative w-full h-[calc(100vh-3.5rem-4rem)] lg:h-[calc(100vh-6.5rem)] bg-slate-200">
+    <!-- ===== 分頁 1：每日行程 (Itinerary · 預設首頁) ===== -->
+    <section id="sec-itinerary" class="max-w-4xl mx-auto p-4 space-y-4">
+      <!-- 行程合理性與冬季提醒 Banner -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-xs space-y-2">
+        <div class="flex items-center gap-2 text-amber-900 font-bold text-sm">
+          <span>❄️</span>
+          <h2>行程合理性與冬季行前提醒</h2>
+        </div>
+        <ul class="text-xs text-amber-900/90 space-y-1.5 leading-relaxed">
+          <li><strong>🚨 12/17 機場還車過緊：</strong>18:20 起飛，原訂 17:00 還車極易趕不上關櫃，強烈建議提前至 <strong>15:30–16:00</strong> 前完成還車。</li>
+          <li><strong>⏰ 12/13 &amp; 12/15 取車時間落差：</strong>行程表寫 08:30，實際預訂取車為 09:00 (12/13) 與 10:00 (12/15)；12/15「鱒魚壽司 源」偏南略繞路，建議調整順序以免善光寺仲見世通 17:00 打烊。</li>
+          <li><strong>❄️ 冬季與預約注意：</strong>12/11 妙立寺為<strong>完全預約制</strong>；12/13 曼荼羅遊苑冬季 (12–3月) 通常休園（Day 4 已內建 <strong>🔄 相倉合掌村 Plan B 配套</strong>）；12/16 戶隱神社山區易積雪結冰，務必確認<strong>雪胎</strong>與防滑鞋。</li>
+        </ul>
+      </div>
+
+      <!-- 天數篩選膠囊 -->
+      <div class="sticky top-14 lg:top-[6.5rem] z-20 -mx-4 px-4 py-2.5 bg-slate-50/95 backdrop-blur border-b border-slate-200/80">
+        <div id="itinerary-day-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- JS 動態生成 -->
+        </div>
+      </div>
+
+      <!-- 行程時間軸卡片 -->
+      <div id="itinerary-container" class="space-y-4">
+        <!-- JS 動態生成 -->
+      </div>
+    </section>
+
+    <!-- ===== 分頁 2：互動地圖 (Map & Routes) ===== -->
+    <section id="sec-map" class="hidden relative w-full h-[calc(100vh-3.5rem-4rem)] lg:h-[calc(100vh-6.5rem)] bg-slate-200">
       <!-- 地圖本體 -->
       <div id="map" class="w-full h-full z-10"></div>
 
-      <!-- 頂部浮動控制列：天數篩選 + 住宿/租車開關 -->
+      <!-- 頂部浮動控制列：天數篩選 + 圖層開關 -->
       <div class="absolute top-3 left-3 right-14 z-[400] pointer-events-none flex flex-col gap-2 items-start">
         <!-- 天數膠囊 -->
         <div id="map-day-filter" class="pointer-events-auto flex items-center gap-1.5 bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-full shadow-lg border border-slate-200/90 overflow-x-auto no-scrollbar max-w-full">
           <!-- JS 動態生成 -->
         </div>
-        <!-- 延伸選配、住宿與租車圖層開關 -->
+        <!-- 延伸選配、Plan B、住宿與租車圖層開關 -->
         <div class="pointer-events-auto flex flex-wrap items-center gap-2 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full shadow-md border border-slate-200/90 text-xs font-semibold text-slate-700">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-teal-700">
+            <input type="checkbox" id="toggle-planb" checked onchange="togglePlanBLayer(this.checked)" class="rounded text-teal-600 focus:ring-teal-500">
+            <span>🔄 相倉 Plan B</span>
+          </label>
+          <span class="text-slate-300">|</span>
           <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-amber-700">
             <input type="checkbox" id="toggle-opt" checked onchange="toggleOptionalLayer(this.checked)" class="rounded text-amber-600 focus:ring-amber-500">
-            <span>✨ 顯示延伸選配</span>
+            <span>✨ 延伸選配</span>
           </label>
           <span class="text-slate-300">|</span>
           <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
@@ -201,38 +254,14 @@
           <span class="w-5 border-t-2 border-dashed border-slate-700 inline-block"></span>
           <span>巴士 / JR / 路面電車</span>
         </div>
+        <div class="flex items-center gap-2 text-teal-700 font-semibold">
+          <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-teal-600 text-white text-[9px] font-bold">B</span>
+          <span>D4 相倉合掌村 Plan B</span>
+        </div>
         <div class="flex items-center gap-2 text-amber-700 font-semibold">
           <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-amber-500 text-white text-[10px]">★</span>
           <span>延伸選配景點</span>
         </div>
-      </div>
-    </section>
-
-    <!-- ===== 分頁 2：每日行程 (Itinerary) ===== -->
-    <section id="sec-itinerary" class="hidden max-w-4xl mx-auto p-4 space-y-4">
-      <!-- 行程合理性與冬季提醒 Banner -->
-      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-xs space-y-2">
-        <div class="flex items-center gap-2 text-amber-900 font-bold text-sm">
-          <span>❄️</span>
-          <h2>行程合理性與冬季行前提醒</h2>
-        </div>
-        <ul class="text-xs text-amber-900/90 space-y-1.5 leading-relaxed">
-          <li><strong>🚨 12/17 機場還車過緊：</strong>18:20 起飛，原訂 17:00 還車極易趕不上關櫃，強烈建議提前至 <strong>15:30–16:00</strong> 前完成還車。</li>
-          <li><strong>⏰ 12/13 &amp; 12/15 取車時間落差：</strong>行程表寫 08:30，實際預訂取車為 09:00 (12/13) 與 10:00 (12/15)；12/15「鱒魚壽司 源」偏南略繞路，建議調整順序以免善光寺仲見世通 17:00 打烊。</li>
-          <li><strong>❄️ 冬季與預約注意：</strong>12/11 妙立寺為<strong>完全預約制</strong>；12/13 曼荼羅遊苑冬季 (12–3月) 通常休園；12/16 戶隱神社山區易積雪結冰，務必確認<strong>雪胎</strong>與防滑鞋。</li>
-        </ul>
-      </div>
-
-      <!-- 天數篩選膠囊 -->
-      <div class="sticky top-14 lg:top-[6.5rem] z-20 -mx-4 px-4 py-2.5 bg-slate-50/95 backdrop-blur border-b border-slate-200/80">
-        <div id="itinerary-day-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <!-- JS 動態生成 -->
-        </div>
-      </div>
-
-      <!-- 行程時間軸卡片 -->
-      <div id="itinerary-container" class="space-y-4">
-        <!-- JS 動態生成 -->
       </div>
     </section>
 
@@ -389,13 +418,13 @@
 
   <!-- ==================== 手機版固定底部導覽列 (< 1024px) ==================== -->
   <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-50 h-16 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 px-1 pb-safe shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
-    <button onclick="switchTab('map')" data-mtab="map" class="mtab-btn flex flex-col items-center justify-center rounded-xl transition">
-      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-      <span class="text-[10px] font-semibold">地圖</span>
-    </button>
     <button onclick="switchTab('itinerary')" data-mtab="itinerary" class="mtab-btn flex flex-col items-center justify-center rounded-xl transition">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
       <span class="text-[10px] font-semibold">行程</span>
+    </button>
+    <button onclick="switchTab('map')" data-mtab="map" class="mtab-btn flex flex-col items-center justify-center rounded-xl transition">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+      <span class="text-[10px] font-semibold">地圖</span>
     </button>
     <button onclick="switchTab('staycar')" data-mtab="staycar" class="mtab-btn flex flex-col items-center justify-center rounded-xl transition">
       <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -419,7 +448,7 @@
 
   <!-- ==================== 資料與互動邏輯 ==================== -->
   <script>
-    // 1. 每日行程與精準座標資料（含主要規劃景點 + ★延伸選配景點）
+    // 1. 每日行程與精準座標資料（含主要規劃景點 + Plan B 替代配套 + ★延伸選配景點）
     const tripDays = [
       {
         day: 1, date: '12/10 (四)', region: '富山 → 金澤', color: '#2563eb', dashed: true,
@@ -469,15 +498,28 @@
         ]
       },
       {
-        day: 4, date: '12/13 (日)', region: '立山方向（小車）', color: '#d97706', dashed: false,
+        day: 4, date: '12/13 (日)', region: '立山方向（或相倉合掌村 Plan B）', color: '#d97706', dashed: false,
         transport: '小車自駕 (Nippon 09:00取車)', stay: '富山住宿 (Carve de Kamitsu)',
         stops: [
-          { time: '09:00', name: 'Nippon 富山站北口取車', note: '實際取車為 09:00（原表 08:30），5人座小車', lat: 36.7034, lng: 137.2133, query: 'Nippon Rent-A-Car Toyama Station North' },
+          { time: '09:00', name: 'Nippon 富山站北口取車', note: '實際取車為 09:00（原表 08:30），5人座小車，務必確認雪胎', lat: 36.7034, lng: 137.2133, query: 'Nippon Rent-A-Car Toyama Station North' },
           { time: '09:30', name: '立山博物館', note: '認識立山信仰與自然地質文化', lat: 36.5778, lng: 137.3986, query: 'Tateyama Museum of Toyama' },
-          { time: '11:30', name: '曼荼羅遊苑', note: '⚠️ 冬季 12–3 月通常休園，出發前請確認開放狀況', lat: 36.5762, lng: 137.3999, query: 'Mandara Yuen Tateyama' },
+          { time: '11:30', name: '曼荼羅遊苑', note: '⚠️ 冬季 12–3 月通常休園，若未開放或大雪請直接切換下方 Plan B', lat: 36.5762, lng: 137.3999, query: 'Mandara Yuen Tateyama' },
           { time: '12:30', name: '極樂坂山頂展望台', note: '眺望立山連峰與富山平原冬景', lat: 36.5515, lng: 137.4198, query: 'Gokurakuzaka Toyama' },
           { time: '14:30', name: '雄山神社 中宮祈願殿', note: '參拜越中國一宮雄山神社中宮', lat: 36.5771, lng: 137.4005, query: 'Oyama Shrine Chugu Kiganden' }
         ],
+        planB: {
+          title: 'Plan B：五箇山・相倉合掌村替代配套（立山無法前往時）',
+          summary: '09:00 富山站北口取車後改走北陸道／東海北陸道南下（車程約 1 小時 15 分鐘）。五箇山冬季屬豪雪區，務必確認小車配備雪胎，沿途可順遊庄川峽與井波木雕老街。',
+          color: '#0d9488',
+          startCoord: [36.7034, 137.2133],
+          stops: [
+            { time: '10:15', name: '庄川峽遊覽船', note: '往返五箇山順路！短程「長崎橋周遊」約 25 分鐘，船艙有暖氣可安心賞峽谷雪景', lat: 36.5364, lng: 136.9896, query: 'Shogawa Gorge Pleasure Boat' },
+            { time: '11:30', name: '相倉合掌造り集落（世界遺產）', note: '比白川鄉更靜謐的合掌村！步行上展望台俯瞰雪景合掌屋、逛民俗館並品嚐五箇山堅豆腐或熱甘酒', lat: 36.4258, lng: 136.9355, query: 'Ainokura Gassho-zukuri Village' },
+            { time: '13:30', name: '菅沼合掌造り集落＆道之驛 上平', note: '距相倉車程約 15–20 分鐘，緊鄰庄川的精巧合掌聚落，可於五箇山和紙之里用餐與買伴手禮', lat: 36.4042, lng: 136.8872, query: 'Suganuma Gassho-zukuri Village' },
+            { time: '15:00', name: 'くろば溫泉（日歸雪見溫泉）', note: '選配泡湯：位於庄川河畔的溫泉設施，返程前可泡雪見溫泉暖身', lat: 36.4526, lng: 136.9245, query: 'Kuroba Onsen Nanto' },
+            { time: '16:15', name: '井波老街・八日町通＆瑞泉寺', note: '回富山順路（南礪市）！日本木雕之鄉古樸石板街，旁有道之驛井波方便 5 人停車休息', lat: 36.5612, lng: 136.9660, query: 'Inami Yokamachi Street Toyama' }
+          ]
+        },
         optionalStops: [
           { name: '稱名瀑布 (稱名滝)', note: '日本落差第一瀑布，視 12 月積雪封路狀況', lat: 36.5754, lng: 137.5236, query: 'Shomyo Falls Toyama' },
           { name: '立山站＆吉峰溫泉周邊', note: '休園或大雪時的日歸溫泉與熱食備案', lat: 36.5829, lng: 137.4480, query: 'Green Park Yoshimine Toyama' },
@@ -624,15 +666,18 @@
       { item: 'TOTAL 總計', amount: 122857, total: '$122,857', note: '5人合計', perPerson: '$24,571', isTotal: true }
     ];
 
-    // 全域狀態
+    // 全域狀態（預設首頁為每日行程）
     let map;
     let dayLayers = {};
+    let planBLayers = {};
     let optLayers = {};
     let markerRegistry = {};
     let poiLayers = { stays: null, cars: null };
+    let showPlanB = true;
     let showOptional = true;
     let activeDayFilter = 'all';
-    let currentTab = 'map';
+    let currentTab = 'itinerary';
+    let mapInitializedBounds = false;
 
     // ==================== 初始化 ====================
     document.addEventListener('DOMContentLoaded', () => {
@@ -642,7 +687,7 @@
       renderCars();
       renderBudget();
       initMap();
-      switchTab('map');
+      switchTab('itinerary');
 
       window.addEventListener('resize', () => {
         if (map && currentTab === 'map') {
@@ -654,7 +699,7 @@
     // ==================== 分頁切換 ====================
     function switchTab(tab) {
       currentTab = tab;
-      const tabs = ['map', 'itinerary', 'staycar', 'transit', 'budget'];
+      const tabs = ['itinerary', 'map', 'staycar', 'transit', 'budget'];
       tabs.forEach(t => {
         document.getElementById(`sec-${t}`).classList.toggle('hidden', t !== tab);
       });
@@ -676,9 +721,15 @@
         btn.classList.toggle('text-slate-400', !active);
       });
 
-      // 切換到地圖時重新計算尺寸，避免白塊
+      // 首次或再次切換到地圖時重新計算尺寸，避免因初始隱藏而跑版
       if (tab === 'map' && map) {
-        setTimeout(() => map.invalidateSize(), 120);
+        setTimeout(() => {
+          map.invalidateSize();
+          if (!mapInitializedBounds) {
+            fitMapBounds(activeDayFilter);
+            mapInitializedBounds = true;
+          }
+        }, 120);
       } else {
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
@@ -686,7 +737,6 @@
 
     // ==================== Leaflet 地圖 (100% 免 API Key 圖磚) ====================
     function initMap() {
-      // 四款 100% 免費且絕無 API Key 限制的公開圖磚
       const gsiPale = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
         attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル (淡色)</a>',
         maxZoom: 18
@@ -719,7 +769,7 @@
         'Esri 街道地圖': esriStreet
       }, null, { position: 'topright' }).addTo(map);
 
-      // 建立每日主要路線 + 延伸選配景點圖層
+      // 建立每日主要路線 + Plan B 替代路線 + 延伸選配景點圖層
       tripDays.forEach(d => {
         const group = L.featureGroup();
         const optGroup = L.featureGroup();
@@ -754,7 +804,7 @@
             </div>
           `;
           const marker = L.marker([s.lat, s.lng], { icon }).bindPopup(popupHtml).addTo(group);
-          markerRegistry[`main-${d.day}-${idx}`] = { marker, lat: s.lat, lng: s.lng, day: d.day, isOpt: false };
+          markerRegistry[`main-${d.day}-${idx}`] = { marker, lat: s.lat, lng: s.lng, day: d.day, isOpt: false, isPlanB: false };
         });
 
         if (coords.length > 1) {
@@ -765,6 +815,52 @@
             dashArray: d.dashed ? '8, 8' : null,
             lineJoin: 'round'
           }).addTo(group);
+        }
+
+        // 建立 Plan B 替代配套圖層 (例如 Day 4 相倉合掌村)
+        if (d.planB && d.planB.stops && d.planB.stops.length > 0) {
+          const pbGroup = L.featureGroup();
+          const pbCoords = d.planB.startCoord ? [d.planB.startCoord] : [];
+
+          d.planB.stops.forEach((p, pIdx) => {
+            pbCoords.push([p.lat, p.lng]);
+            const pbIcon = L.divIcon({
+              className: '',
+              html: `<div class="planb-marker">B${pIdx + 1}</div>`,
+              iconSize: [28, 28],
+              iconAnchor: [14, 14]
+            });
+            const navUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.query || p.name)}`;
+            const popupHtml = `
+              <div class="min-w-[215px]">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white bg-teal-600">Day ${d.day} · 🔄 相倉 Plan B</span>
+                  <span class="text-[11px] font-mono font-semibold text-slate-500">${p.time}</span>
+                </div>
+                <div class="text-sm font-bold text-slate-900">${p.name}</div>
+                <p class="text-xs text-slate-600 mt-1 mb-2.5 leading-snug">${p.note}</p>
+                <a href="${navUrl}" target="_blank" rel="noopener noreferrer"
+                   class="block w-full text-center py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">
+                  開啟 Google Maps 導航 ↗
+                </a>
+              </div>
+            `;
+            const marker = L.marker([p.lat, p.lng], { icon: pbIcon }).bindPopup(popupHtml).addTo(pbGroup);
+            markerRegistry[`planb-${d.day}-${pIdx}`] = { marker, lat: p.lat, lng: p.lng, day: d.day, isOpt: false, isPlanB: true };
+          });
+
+          if (pbCoords.length > 1) {
+            L.polyline(pbCoords, {
+              color: d.planB.color || '#0d9488',
+              weight: 3.5,
+              opacity: 0.9,
+              dashArray: '6, 8',
+              lineJoin: 'round'
+            }).addTo(pbGroup);
+          }
+
+          planBLayers[d.day] = pbGroup;
+          if (showPlanB) pbGroup.addTo(map);
         }
 
         // 建立當日延伸選配景點 (★)
@@ -790,7 +886,7 @@
             </div>
           `;
           const marker = L.marker([o.lat, o.lng], { icon: optIcon }).bindPopup(popupHtml).addTo(optGroup);
-          markerRegistry[`opt-${d.day}-${oIdx}`] = { marker, lat: o.lat, lng: o.lng, day: d.day, isOpt: true };
+          markerRegistry[`opt-${d.day}-${oIdx}`] = { marker, lat: o.lat, lng: o.lng, day: d.day, isOpt: true, isPlanB: false };
         });
 
         dayLayers[d.day] = group;
@@ -845,8 +941,20 @@
       });
       poiLayers.cars = carsGroup;
       carsGroup.addTo(map);
+    }
 
-      fitMapBounds('all');
+    function togglePlanBLayer(show) {
+      showPlanB = show;
+      if (!map) return;
+      Object.keys(planBLayers).forEach(k => {
+        const layer = planBLayers[k];
+        const matchDay = (activeDayFilter === 'all' || Number(k) === activeDayFilter);
+        if (show && matchDay) {
+          if (!map.hasLayer(layer)) layer.addTo(map);
+        } else {
+          if (map.hasLayer(layer)) map.removeLayer(layer);
+        }
+      });
     }
 
     function toggleOptionalLayer(show) {
@@ -877,17 +985,24 @@
       Object.keys(dayLayers).forEach(k => {
         const layer = dayLayers[k];
         const optLayer = optLayers[k];
+        const pbLayer = planBLayers[k];
         const match = (day === 'all' || Number(k) === day);
 
         if (match) {
           if (!map.hasLayer(layer)) layer.addTo(map);
           if (showOptional && optLayer && !map.hasLayer(optLayer)) optLayer.addTo(map);
+          if (showPlanB && pbLayer && !map.hasLayer(pbLayer)) pbLayer.addTo(map);
         } else {
           if (map.hasLayer(layer)) map.removeLayer(layer);
           if (optLayer && map.hasLayer(optLayer)) map.removeLayer(optLayer);
+          if (pbLayer && map.hasLayer(pbLayer)) map.removeLayer(pbLayer);
         }
       });
-      fitMapBounds(day);
+      if (currentTab === 'map') {
+        fitMapBounds(day);
+      } else {
+        mapInitializedBounds = false;
+      }
     }
 
     // 從每日行程點擊「定位」直接切換到地圖並飛至該圖釘開啟資訊卡
@@ -900,16 +1015,43 @@
         if (cb) cb.checked = true;
         toggleOptionalLayer(true);
       }
+      if (target.isPlanB && !showPlanB) {
+        const cb = document.getElementById('toggle-planb');
+        if (cb) cb.checked = true;
+        togglePlanBLayer(true);
+      }
       if (activeDayFilter !== 'all' && activeDayFilter !== target.day) {
         filterByDay(target.day);
       }
 
+      mapInitializedBounds = true;
       switchTab('map');
       setTimeout(() => {
         map.invalidateSize();
-        map.flyTo([target.lat, target.lng], 14, { duration: 0.7 });
+        map.flyTo([target.lat, target.lng], 13, { duration: 0.7 });
         setTimeout(() => target.marker.openPopup(), 450);
       }, 150);
+    }
+
+    // 從 Plan B 卡片直接在地圖上檢視完整相倉合掌村路線
+    function focusPlanBRoute(day) {
+      if (!showPlanB) {
+        const cb = document.getElementById('toggle-planb');
+        if (cb) cb.checked = true;
+        togglePlanBLayer(true);
+      }
+      filterByDay(day);
+      mapInitializedBounds = true;
+      switchTab('map');
+      setTimeout(() => {
+        map.invalidateSize();
+        if (planBLayers[day]) {
+          const pbBounds = planBLayers[day].getBounds();
+          if (pbBounds.isValid()) {
+            map.fitBounds(pbBounds, { padding: [50, 50], maxZoom: 12 });
+          }
+        }
+      }, 160);
     }
 
     function fitMapBounds(day) {
@@ -922,6 +1064,10 @@
           if (showOptional && optLayers[k]) {
             const ob = optLayers[k].getBounds();
             if (ob.isValid()) bounds.extend(ob);
+          }
+          if (showPlanB && planBLayers[k]) {
+            const pb = planBLayers[k].getBounds();
+            if (pb.isValid()) bounds.extend(pb);
           }
         }
       });
@@ -990,6 +1136,49 @@
           `;
         }).join('');
 
+        // Plan B 獨立替代方案區塊
+        const planBHtml = d.planB ? `
+          <div class="mt-4 rounded-2xl bg-teal-50/80 border border-teal-200 p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-teal-600 text-white text-[10px] font-bold">🔄 Plan B</span>
+                <h4 class="text-xs sm:text-sm font-bold text-teal-950">${d.planB.title}</h4>
+              </div>
+              <button onclick="focusPlanBRoute(${d.day})"
+                      class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-semibold shadow-xs transition">
+                🗺️ 在地圖看 Plan B 路線
+              </button>
+            </div>
+            <p class="text-[11px] text-teal-900/90 leading-relaxed bg-white/70 rounded-xl p-2.5 border border-teal-100">
+              ${d.planB.summary}
+            </p>
+            <div class="space-y-2">
+              ${d.planB.stops.map((p, pIdx) => {
+                const navUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.query || p.name)}`;
+                return `
+                  <div class="relative pl-7 pb-2.5 last:pb-0 group">
+                    <div class="absolute left-[11px] top-5 bottom-0 w-0.5 bg-teal-200 group-last:hidden"></div>
+                    <div class="absolute left-0 top-0.5 w-6 h-6 rounded-md bg-teal-600 flex items-center justify-center text-[10px] font-bold text-white shadow-xs">B${pIdx + 1}</div>
+                    <div class="bg-white rounded-xl p-2.5 border border-teal-200/70">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                          <span class="text-[11px] font-mono font-bold text-teal-700 shrink-0">${p.time}</span>
+                          <h5 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${p.name}</h5>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <button onclick="locateOnMap('planb-${d.day}-${pIdx}')" class="px-2 py-0.5 rounded-md bg-teal-100 hover:bg-teal-600 hover:text-white text-teal-800 text-[10px] font-bold transition">定位</button>
+                          <a href="${navUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md bg-white hover:bg-blue-600 hover:text-white text-blue-700 text-[10px] font-semibold border border-blue-200 transition">導航 ↗</a>
+                        </div>
+                      </div>
+                      <p class="text-[11px] text-slate-600 mt-1 leading-snug">${p.note}</p>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : '';
+
         const optHtml = (d.optionalStops && d.optionalStops.length > 0) ? `
           <div class="mt-4 pt-3.5 border-t border-dashed border-amber-200">
             <div class="flex items-center gap-1.5 text-xs font-bold text-amber-800 mb-2.5">
@@ -1019,7 +1208,7 @@
         return `
           <article class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div class="px-4 py-3 border-b border-slate-100" style="border-left: 5px solid ${d.color}">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-bold px-2 py-0.5 rounded-md text-white" style="background:${d.color}">Day ${d.day}</span>
                 <span class="text-sm font-bold text-slate-900">${d.date}</span>
                 <span class="text-xs font-semibold text-slate-500">· ${d.region}</span>
@@ -1028,6 +1217,7 @@
             </div>
             <div class="p-4">
               ${stopsHtml}
+              ${planBHtml}
               ${optHtml}
             </div>
           </article>
